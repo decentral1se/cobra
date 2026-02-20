@@ -925,10 +925,15 @@ func (c *Command) execute(a []string) (err error) {
 	// Also say we need help if the command isn't runnable.
 	helpVal, err := c.Flags().GetBool(helpFlagName)
 	if err != nil {
-		// should be impossible to get here as we always declare a help
-		// flag in InitDefaultHelpFlag()
-		c.Println("\"help\" flag declared as non-bool. Please correct your code")
-		return err
+		// NOTE(d1): temporarily hardcoding "ayuda" as a replacement for "help"
+		//           source of the pain: https://github.com/spf13/cobra/issues/2359
+		helpVal, err = c.Flags().GetBool("ayuda")
+		if err != nil {
+			// should be impossible to get here as we always declare a help
+			// flag in InitDefaultHelpFlag()
+			c.Println("\"help\" flag declared as non-bool. Please correct your code")
+			return err
+		}
 	}
 
 	if helpVal {
@@ -1226,7 +1231,8 @@ func (c *Command) InitDefaultHelpFlag() {
 		} else {
 			usage += name
 		}
-		c.Flags().BoolP(helpFlagName, "h", false, usage)
+		// NOTE(d1): do not assume "help" exists in the context of translation
+		// c.Flags().BoolP(helpFlagName, "h", false, usage)
 		_ = c.Flags().SetAnnotation(helpFlagName, FlagSetByCobraAnnotation, []string{"true"})
 	}
 }
